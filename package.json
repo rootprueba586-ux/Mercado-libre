@@ -1,6 +1,6 @@
 {
   "name": "mercado-libre",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Marketplace de repuestos con índice invertido y filtros combinados",
   "private": true,
   "type": "module",
