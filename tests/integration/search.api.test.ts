@@ -14,7 +14,7 @@ const pool = createPool(process.env.TEST_DATABASE_URL!);
 const app = createApp({ pool });
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE search_terms, parts RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE part_tags, search_terms, parts RESTART IDENTITY CASCADE');
   await pool.query(
     `INSERT INTO parts (title, brand, category, sku, price, viscosity, base) VALUES
        ('Filtro de aceite', 'Mann', 'Filtros', 'FLT-1', 12, '', ''),

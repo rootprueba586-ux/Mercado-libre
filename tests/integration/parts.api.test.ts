@@ -26,7 +26,7 @@ const sample = {
 };
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE search_terms, parts RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE part_tags, search_terms, parts RESTART IDENTITY CASCADE');
 });
 
 afterAll(async () => {
@@ -44,10 +44,37 @@ describe('API /api/parts', () => {
     expect(list.body).toHaveLength(1);
   });
 
+  it('devuelve un repuesto por id', async () => {
+    await request(app).post('/api/parts').send(sample);
+    const res = await request(app).get('/api/parts/1');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: 1, sku: sample.sku });
+  });
+
+  it('responde 404 si el id no existe', async () => {
+    expect((await request(app).get('/api/parts/999')).status).toBe(404);
+    expect((await request(app).put('/api/parts/999').send(sample)).status).toBe(404);
+    expect((await request(app).delete('/api/parts/999')).status).toBe(404);
+  });
+
   it('rechaza categoría inválida con 400', async () => {
     const res = await request(app).post('/api/parts').send({ ...sample, category: 'brakes' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Datos no válidos');
+  });
+
+  it('rechaza precio negativo con 400', async () => {
+    const res = await request(app).post('/api/parts').send({ ...sample, price: -1 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Datos no válidos');
+  });
+
+  it('no ejecuta SQL inyectado en el título', async () => {
+    const malicious = "x'); DROP TABLE parts; --";
+    const res = await request(app).post('/api/parts').send({ ...sample, title: malicious });
+    expect(res.status).toBe(201);
+    expect(res.body.title).toBe(malicious);
+    expect((await request(app).get('/api/parts')).body).toHaveLength(1);
   });
 
   it('edita y elimina un repuesto', async () => {
