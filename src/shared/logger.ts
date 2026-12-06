@@ -1,10 +1,14 @@
-// Registro mínimo. `debug` solo escribe cuando DEBUG=true (historia H2.2).
-// En producción no debe aparecer ningún mensaje de depuración.
-
-const debugEnabled = process.env.DEBUG === 'true';
+// Registro mínimo. `debug` solo escribe en desarrollo cuando DEBUG=true (H2.2).
+// Analogía con #ifdef en C: el mismo código se comporta distinto según el entorno,
+// sin recompilar a mano. En producción no aparece ningún mensaje de depuración.
 
 function stamp(): string {
   return new Date().toISOString();
+}
+
+/** DEBUG activo solo fuera de producción (aunque DEBUG=true). */
+export function isDebugEnabled(): boolean {
+  return process.env.DEBUG === 'true' && process.env.NODE_ENV !== 'production';
 }
 
 export const logger = {
@@ -15,6 +19,6 @@ export const logger = {
     console.error(`${stamp()} ERROR ${message}`, error ?? '');
   },
   debug(message: string): void {
-    if (debugEnabled) console.log(`${stamp()} DEBUG ${message}`);
+    if (isDebugEnabled()) console.log(`${stamp()} DEBUG ${message}`);
   },
 };

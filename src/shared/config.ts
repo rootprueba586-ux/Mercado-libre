@@ -18,10 +18,12 @@ function required(name: string): string {
 }
 
 export function loadConfig(): Config {
+  const isProduction = process.env.NODE_ENV === 'production';
   return {
     port: Number(process.env.PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
-    debug: process.env.DEBUG === 'true',
-    isProduction: process.env.NODE_ENV === 'production',
+    // Igual que logger: DEBUG nunca en producción (analogía #ifdef / entorno).
+    debug: process.env.DEBUG === 'true' && !isProduction,
+    isProduction,
   };
 }
