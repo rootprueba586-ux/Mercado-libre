@@ -38,6 +38,12 @@ src/
 
 La funcionalidad de ejemplo `src/tasks` de la plantilla ya no forma parte del producto.
 
+## Contrato de tipos (H2.4)
+
+Cada funcionalidad declara su contrato en `*.model.ts` (Zod + tipos TypeScript). La API valida
+la entrada con ese esquema y el frontend importa los mismos tipos: una sola fuente de verdad.
+`npm run typecheck` (`tsc` en modo `strict`) debe pasar sin errores y sin `any`.
+
 ## Reglas
 
 | Regla | Por qué |
