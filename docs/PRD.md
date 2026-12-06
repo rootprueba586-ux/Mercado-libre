@@ -93,19 +93,36 @@ Lo que NO vas a construir.
 
 ## 8. Modelo de datos
 
-Dos tablas propias del producto. `parts` es el catálogo. `search_terms` es el índice invertido:
-una fila por término, repuesto y campo donde apareció. `tasks` es la tabla de ejemplo de la
-plantilla y no forma parte de este modelo.
+Seis tablas propias del producto. `parts` es el catálogo. `brands` y `categories` normalizan
+la marca y la categoría. `tags` y `part_tags` son la relación **muchos a muchos** entre
+repuestos y etiquetas de búsqueda. `search_terms` es el índice invertido: una fila por término,
+repuesto y campo donde apareció. La tabla `tasks` de la plantilla no forma parte de este modelo.
 
-Las categorías válidas quedaron en la migración `003`: Lubricantes, Filtros, Refrigerante,
-Frenos, Aditivos, Motor, Encendido, Eléctrico, Herramientas. Los campos `viscosity`, `base` y
-`external_id` se agregaron en esa misma migración para alinear la ficha con el catálogo de aceites.
+Las categorías válidas (migración `003` y CHECK de `categories`): Lubricantes, Filtros,
+Refrigerante, Frenos, Aditivos, Motor, Encendido, Eléctrico, Herramientas. Los campos
+`viscosity`, `base` y `external_id` alinean la ficha con el catálogo de aceites. `parts.brand`
+y `parts.category` se conservan como texto para no romper la API actual; `brand_id` y
+`category_id` son las claves foráneas hacia las tablas normalizadas (migración `004`).
 
 ```mermaid
 erDiagram
-  PARTS ||--o{ SEARCH_TERMS : indexa
-  PARTS {
+  brands ||--o{ parts : fabrica
+  categories ||--o{ parts : clasifica
+  parts ||--o{ search_terms : indexa
+  parts ||--o{ part_tags : etiqueta
+  tags ||--o{ part_tags : aparece_en
+  brands {
     int id PK
+    text name UK
+  }
+  categories {
+    int id PK
+    text name UK
+  }
+  parts {
+    int id PK
+    int brand_id FK
+    int category_id FK
     text title
     text brand
     text category
@@ -117,26 +134,44 @@ erDiagram
     text external_id
     timestamptz created_at
   }
-  SEARCH_TERMS {
+  tags {
+    int id PK
+    text name UK
+  }
+  part_tags {
+    int part_id PK_FK
+    int tag_id PK_FK
+  }
+  search_terms {
     text term PK
-    int part_id PK, FK
+    int part_id PK_FK
     text field PK
   }
 ```
 
 | Tabla | Columna | Tipo | Restricción |
 | --- | --- | --- | --- |
+| `brands` | `id` | `integer` | PK, identidad |
+| `brands` | `name` | `text` | NOT NULL, UNIQUE, 1 a 80 caracteres |
+| `categories` | `id` | `integer` | PK, identidad |
+| `categories` | `name` | `text` | NOT NULL, UNIQUE, solo las 9 categorías listadas arriba |
 | `parts` | `id` | `integer` | PK, identidad |
 | `parts` | `title` | `text` | NOT NULL, 1 a 200 caracteres |
 | `parts` | `brand` | `text` | NOT NULL, 1 a 80 caracteres |
 | `parts` | `category` | `text` | NOT NULL, solo las 9 categorías de la migración 003 |
+| `parts` | `brand_id` | `integer` | FK a `brands(id)`, puede ser NULL |
+| `parts` | `category_id` | `integer` | FK a `categories(id)`, puede ser NULL |
 | `parts` | `sku` | `text` | NOT NULL, default `''` |
-| `parts` | `price` | `numeric(12,2)` | puede ser NULL |
+| `parts` | `price` | `numeric(12,2)` | puede ser NULL; si no es NULL, `>= 0` |
 | `parts` | `image_url` | `text` | NOT NULL, default `''` |
 | `parts` | `viscosity` | `text` | NOT NULL, default `''` |
 | `parts` | `base` | `text` | NOT NULL, default `''` |
 | `parts` | `external_id` | `text` | único cuando no es NULL |
 | `parts` | `created_at` | `timestamptz` | NOT NULL, default `now()` |
+| `tags` | `id` | `integer` | PK, identidad |
+| `tags` | `name` | `text` | NOT NULL, UNIQUE, 1 a 80 caracteres |
+| `part_tags` | `part_id` | `integer` | PK, FK a `parts(id)` ON DELETE CASCADE |
+| `part_tags` | `tag_id` | `integer` | PK, FK a `tags(id)` ON DELETE CASCADE |
 | `search_terms` | `term` | `text` | PK (junto con `part_id` y `field`) |
 | `search_terms` | `part_id` | `integer` | PK, FK a `parts(id)` ON DELETE CASCADE |
 | `search_terms` | `field` | `text` | PK, solo `title`, `brand`, `category`, `sku`, `tag` |
@@ -159,6 +194,7 @@ El código de normalizar, tokenizar e intersectar lo escribe el estudiante en
 ## 10. Riesgos y preguntas abiertas
 
 - El índice todavía no está cableado: con texto, la búsqueda no devuelve resultados reales.
-- `src/tasks` y la tabla `tasks` siguen en el proyecto. Hay que retirarlas sin borrar la migración `001`.
+- La tabla `tasks` sigue en la base porque la migración `001` no se edita; el código de ejemplo
+  `src/tasks` se retira en H2.1.
 - Falta el nombre del compañero revisor.
 - La aprobación de este PRD depende de un Issue que el profesor debe aceptar.
