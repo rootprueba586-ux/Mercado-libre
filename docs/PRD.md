@@ -55,8 +55,7 @@ Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglé
 | Catálogo de repuestos | `src/parts` |
 | Búsqueda y filtros | `src/search` |
 
-`src/tasks` es la funcionalidad de ejemplo de la plantilla. No es del producto: se retira cuando
-el catálogo la reemplace del todo.
+La funcionalidad de ejemplo `src/tasks` de la plantilla ya no forma parte del producto.
 
 ## 5. Fuera de alcance
 

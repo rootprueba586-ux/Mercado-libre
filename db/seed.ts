@@ -68,22 +68,12 @@ for (const product of catalog) {
   PartCategory.parse(product.category);
 }
 
-const TOTAL_TASKS = 50;
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 
 try {
   await client.query('BEGIN');
-  await client.query('TRUNCATE search_terms, parts, tasks RESTART IDENTITY');
-
-  await client.query(
-    `INSERT INTO tasks (title, done, created_at)
-     SELECT 'Tarea de prueba ' || n,
-            n % 3 = 0,
-            now() - (n || ' minutes')::interval
-     FROM generate_series(1, $1::int) AS n`,
-    [TOTAL_TASKS],
-  );
+  await client.query('TRUNCATE search_terms, parts RESTART IDENTITY CASCADE');
 
   const insertedIds: number[] = [];
   for (const product of catalog) {
@@ -137,7 +127,7 @@ try {
     return acc;
   }, {});
 
-  console.log(`Listo: ${catalog.length} productos Aceite, ${brands.length} marcas, ${TOTAL_TASKS} tareas.`);
+  console.log(`Listo: ${catalog.length} productos Aceite, ${brands.length} marcas.`);
   console.log('Por categoría:', byCategory);
 } catch (error) {
   await client.query('ROLLBACK');

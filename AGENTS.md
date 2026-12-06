@@ -44,7 +44,8 @@ está organizado el proyecto y qué reglas sigue.
 ```
 src/<funcionalidad>/   una carpeta por funcionalidad del negocio (screaming architecture):
                        *.model.ts · *.repository.ts · *.routes.ts · *.api.ts · *.view.ts
-src/tasks/             funcionalidad de ejemplo de la plantilla
+src/parts/             catálogo de repuestos (CRUD)
+src/search/            búsqueda y filtros
 src/shared/            lo técnico y reutilizable: config, db, logger, http-client, operation-log
 src/shared/structures/ estructuras de datos propias (las escribe el estudiante)
 src/shared/algorithms/ ordenamiento y búsqueda propios (los escribe el estudiante)

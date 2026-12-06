@@ -11,8 +11,6 @@ import { createPartRepository } from '../parts/part.repository.ts';
 import { createPartRouter } from '../parts/part.routes.ts';
 import { createSearchRepository } from '../search/search.repository.ts';
 import { createSearchRouter } from '../search/search.routes.ts';
-import { createTaskRepository } from '../tasks/task.repository.ts';
-import { createTaskRouter } from '../tasks/task.routes.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -40,8 +38,7 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad.
-  app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
+  // Una línea por funcionalidad del producto.
   app.use('/api/parts', createPartRouter(createPartRepository(pool)));
   app.use('/api/search', createSearchRouter(createSearchRepository(pool)));
 
