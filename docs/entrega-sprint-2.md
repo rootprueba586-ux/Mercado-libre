@@ -9,7 +9,7 @@
 | Ítem | Enlace |
 | --- | --- |
 | Repositorio | https://github.com/rootprueba586-ux/Mercado-libre |
-| Release **v0.2.0** | _(crear el tag y el release en GitHub con la cuenta Classroom; pegar el enlace aquí)_ |
+| Release **v0.2.0** | Tag: https://github.com/rootprueba586-ux/Mercado-libre/tree/v0.2.0 — publicar el Release en GitHub con la cuenta Classroom (el tag ya está en el remoto) |
 | Video 2 min (API + tablas) | _(grabar y pegar el enlace aquí)_ |
 
 ## Cómo arrancar lo que muestra el video
